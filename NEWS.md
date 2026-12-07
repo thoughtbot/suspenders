@@ -1,8 +1,11 @@
 Unreleased
 
+20261207.0 (December 7, 2026)
+
 * Added: AI harness. Downloads `.claude/CLAUDE.md` and `.claude/rules/` from [thoughtbot/guides](https://github.com/thoughtbot/guides/tree/main/rails/ai-rules).
 * Added: [letter_opener](https://github.com/ryanb/letter_opener) for email previews in development
 * Added: [prosopite](https://github.com/charkost/prosopite) for N+1 query detection in development and test
+* Removed: `config.active_record.strict_loading_by_default` and `config.active_record.strict_loading_mode` from `application.rb`. Prosopite now detects N+1 queries instead.
 * Updated: Run the development seeder from `bin/setup`.
 * Updated: Consolidate duplicate gem groups in the generated Gemfile.
 * Updated: Require Ruby 3.4 or newer.
