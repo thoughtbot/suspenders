@@ -7,6 +7,7 @@ Unreleased
 * Updated: Consolidate duplicate gem groups in the generated Gemfile.
 * Updated: Require Ruby 3.4 or newer.
 * Fixed: System specs in generated apps fail on Chrome 158.
+* Fixed: Generated apps with a staging environment crash at boot because of Prosopite.
 
 20260325.0 (March 25, 2026)
 
