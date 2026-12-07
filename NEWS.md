@@ -5,6 +5,7 @@ Unreleased
 * Added: [prosopite](https://github.com/charkost/prosopite) for N+1 query detection in development and test
 * Updated: Run the development seeder from `bin/setup`.
 * Updated: Consolidate duplicate gem groups in the generated Gemfile.
+* Updated: Require Ruby 3.4 or newer.
 * Fixed: System specs in generated apps fail on Chrome 158.
 
 20260325.0 (March 25, 2026)
