@@ -93,6 +93,9 @@ end
 
 def consolidate_gemfile_groups
   File.write("Gemfile", Suspenders::GemfileConsolidator.call(File.read("Gemfile")))
+  gsub_file "Gemfile",
+    /(gem "action_dispatch-testing-integration-capybara",) (github: .+,) (require: .+)$/,
+    "\\1\n      \\2\n      \\3"
 end
 
 def configure_database
