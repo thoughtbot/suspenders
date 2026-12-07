@@ -96,8 +96,9 @@ The following environment variables are available in `production`:
 ## Linting
 
 Uses [RuboCop][] with the official [rubocop-rails][], [rubocop-rspec][],
-[rubocop-rspec_rails][], [rubocop-capybara][], and [rubocop-factory_bot][]
-plugins in favor of [rubocop-rails-omakase][]. New cops are enabled.
+[rubocop-rspec_rails][], [rubocop-capybara][], [rubocop-factory_bot][], and
+[rubocop-performance][] plugins in favor of [rubocop-rails-omakase][]. New
+cops are enabled.
 
 Run `bin/rubocop` to lint, or `bin/rubocop -a` to autocorrect.
 
@@ -107,6 +108,7 @@ Run `bin/rubocop` to lint, or `bin/rubocop -a` to autocorrect.
 [rubocop-rspec_rails]: https://github.com/rubocop/rubocop-rspec_rails
 [rubocop-capybara]: https://github.com/rubocop/rubocop-capybara
 [rubocop-factory_bot]: https://github.com/rubocop/rubocop-factory_bot
+[rubocop-performance]: https://github.com/rubocop/rubocop-performance
 [rubocop-rails-omakase]: https://github.com/rails/rubocop-rails-omakase
 
 ## Testing
