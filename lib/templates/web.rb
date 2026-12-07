@@ -20,7 +20,10 @@ def install_gems
     gem "action_dispatch-testing-integration-capybara",
       github: "thoughtbot/action_dispatch-testing-integration-capybara", tag: "v0.2.0",
       require: "action_dispatch/testing/integration/capybara/rspec"
-    gem "capybara"
+    # TODO: Switch back to the released gem once a release includes this fix.
+    # https://github.com/teamcapybara/capybara/issues/2865
+    gem "capybara",
+      github: "teamcapybara/capybara", ref: "2171fc39b83c8711bd7d9db84785e729f4c5f466"
     gem "capybara_accessibility_audit"
     # TODO: How can we ensure we're notified of new releases?
     gem "capybara_accessible_selectors",
