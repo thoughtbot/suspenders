@@ -1,6 +1,6 @@
 Unreleased
 
-* Changed: Skip rubocop-rails-omakase in favor of rubocop-rails, rubocop-rspec, rubocop-rspec_rails, rubocop-capybara, rubocop-factory_bot, and rubocop-performance with new cops enabled.
+* Changed: Skip rubocop-rails-omakase in favor of rubocop-rails, rubocop-rspec, rubocop-rspec_rails, rubocop-capybara, rubocop-factory_bot, rubocop-performance, and rubocop-i18n (Rails I18n style) with new cops enabled.
 
 20261207.0 (December 7, 2026)
 

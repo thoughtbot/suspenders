@@ -5,9 +5,21 @@ plugins:
   - rubocop-capybara
   - rubocop-factory_bot
   - rubocop-performance
+  - rubocop-i18n
 
 AllCops:
   NewCops: enable
+
+I18n/RailsI18n:
+  Enabled: true
+
+I18n/GetText:
+  Enabled: false
+
+I18n/RailsI18n/DecorateString:
+  Exclude:
+    - lib/tasks/**/*
+    - spec/**/*
 
 Style/Documentation:
   Enabled: false
