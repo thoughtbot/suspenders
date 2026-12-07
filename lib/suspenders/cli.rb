@@ -11,7 +11,8 @@ module Suspenders
     BASE_OPTIONS = [
       "-d=postgresql",
       "--skip-test",
-      "--skip-solid"
+      "--skip-solid",
+      "--skip-rubocop"
     ]
 
     # Initializes a new CLI instance.

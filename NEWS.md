@@ -1,5 +1,7 @@
 Unreleased
 
+* Changed: Skip rubocop-rails-omakase in favor of rubocop-rails, rubocop-rspec, rubocop-rspec_rails, rubocop-capybara, and rubocop-factory_bot with new cops enabled.
+
 20261207.0 (December 7, 2026)
 
 * Added: AI harness. Downloads `.claude/CLAUDE.md` and `.claude/rules/` from [thoughtbot/guides](https://github.com/thoughtbot/guides/tree/main/rails/ai-rules).

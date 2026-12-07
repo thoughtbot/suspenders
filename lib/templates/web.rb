@@ -43,6 +43,11 @@ def install_gems
     gem "pg_query"
     gem "prosopite"
     gem "rspec-rails", "~> 8.0.0"
+    gem "rubocop-capybara", require: false
+    gem "rubocop-factory_bot", require: false
+    gem "rubocop-rails", require: false
+    gem "rubocop-rspec", require: false
+    gem "rubocop-rspec_rails", require: false
   end
 end
 
@@ -55,6 +60,7 @@ after_bundle do
   # Initializers & Configuration
   configure_database
   configure_test_suite
+  configure_rubocop
   configure_ci
   configure_sidekiq
   configure_action_cable
@@ -144,7 +150,54 @@ def configure_test_suite
   append_to_file ".gitignore", "/spec/examples.txt"
 end
 
+def configure_rubocop
+  copy_file ".rubocop.yml"
+  create_file "bin/rubocop", <<~RUBY
+    #!/usr/bin/env ruby
+    require "rubygems"
+    require "bundler/setup"
+
+    ARGV.unshift("--config", File.expand_path("../.rubocop.yml", __dir__))
+
+    load Gem.bin_path("rubocop", "rubocop")
+  RUBY
+  # rubocop:disable Style/NumericLiteralPrefix
+  chmod "bin/rubocop", 0755
+  # rubocop:enable Style/NumericLiteralPrefix
+  environment "config.generators.apply_rubocop_autocorrect_after_generate!", env: "development"
+end
+
 def configure_ci
+  inject_into_file "config/ci.rb", %(  step "Style: Ruby", "bin/rubocop"\n), after: /step "Setup".*\n/
+
+  append_to_file ".github/workflows/ci.yml", "\n" + <<~YAML.gsub(/^/, "  ")
+    lint:
+      runs-on: ubuntu-latest
+      env:
+        RUBOCOP_CACHE_ROOT: tmp/rubocop
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v5
+
+        - name: Set up Ruby
+          uses: ruby/setup-ruby@v1
+          with:
+            bundler-cache: true
+
+        - name: Prepare RuboCop cache
+          uses: actions/cache@v4
+          env:
+            DEPENDENCIES_HASH: ${{ hashFiles('.ruby-version', '**/.rubocop.yml', '**/.rubocop_todo.yml', 'Gemfile.lock') }}
+          with:
+            path: ${{ env.RUBOCOP_CACHE_ROOT }}
+            key: rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
+            restore-keys: |
+              rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-
+
+        - name: Lint code for consistent style
+          run: bin/rubocop -f github
+  YAML
+
   # https://thoughtbot.com/blog/rspec-rails-github-actions-configuration
   append_to_file ".github/workflows/ci.yml", "\n" + <<~YAML.gsub(/^/, "  ")
     test:
@@ -297,7 +350,6 @@ end
 def setup_development_environment
   environment "config.active_model.i18n_customize_full_message = true", env: "development"
   uncomment_lines "config/environments/development.rb", /config\.i18n\.raise_on_missing_translations/
-  uncomment_lines "config/environments/development.rb", /config\.generators\.apply_rubocop_autocorrect_after_generate!/
   insert_into_file "config/environments/development.rb",
     "  config.action_mailer.delivery_method = :letter_opener\n  config.action_mailer.perform_deliveries = true\n",
     after: /config\.action_mailer\.default_url_options.*\n/
@@ -472,6 +524,22 @@ def update_readme
       [sandbox_by_default]: https://guides.rubyonrails.org/configuring.html#config-sandbox-by-default
       [action_on_strict_loading_violation]: https://guides.rubyonrails.org/configuring.html#config-active-record-action-on-strict-loading-violation
 
+      ## Linting
+
+      Uses [RuboCop][] with the official [rubocop-rails][], [rubocop-rspec][],
+      [rubocop-rspec_rails][], [rubocop-capybara][], and [rubocop-factory_bot][]
+      plugins in favor of [rubocop-rails-omakase][]. New cops are enabled.
+
+      Run `bin/rubocop` to lint, or `bin/rubocop -a` to autocorrect.
+
+      [RuboCop]: https://github.com/rubocop/rubocop
+      [rubocop-rails]: https://github.com/rubocop/rubocop-rails
+      [rubocop-rspec]: https://github.com/rubocop/rubocop-rspec
+      [rubocop-rspec_rails]: https://github.com/rubocop/rubocop-rspec_rails
+      [rubocop-capybara]: https://github.com/rubocop/rubocop-capybara
+      [rubocop-factory_bot]: https://github.com/rubocop/rubocop-factory_bot
+      [rubocop-rails-omakase]: https://github.com/rails/rubocop-rails-omakase
+
       ## Testing
 
       Uses [RSpec][] and [RSpec Rails][] in favor of the [default test suite][].
@@ -598,7 +666,7 @@ def update_readme
 end
 
 def lint_codebase
-  run "bin/rubocop -a"
+  run "bin/rubocop -A"
 end
 
 def add_ai_harness
