@@ -93,6 +93,30 @@ The following environment variables are available in `production`:
 [sandbox_by_default]: https://guides.rubyonrails.org/configuring.html#config-sandbox-by-default
 [action_on_strict_loading_violation]: https://guides.rubyonrails.org/configuring.html#config-active-record-action-on-strict-loading-violation
 
+## Linting
+
+Uses [RuboCop][] with the official [rubocop-rails][], [rubocop-rspec][],
+[rubocop-rspec_rails][], [rubocop-capybara][], [rubocop-factory_bot][],
+[rubocop-performance][], and [rubocop-i18n][] plugins in favor of
+[rubocop-rails-omakase][]. New cops are enabled. rubocop-i18n checks for
+Rails I18n style (`t("key")`), not GetText.
+
+Also uses [rubocop-thoughtbot][] for thoughtbot's own opinions, like no
+`let` or `before` in specs and only resourceful controller actions.
+
+Run `bin/rubocop` to lint, or `bin/rubocop -a` to autocorrect.
+
+[RuboCop]: https://github.com/rubocop/rubocop
+[rubocop-rails]: https://github.com/rubocop/rubocop-rails
+[rubocop-rspec]: https://github.com/rubocop/rubocop-rspec
+[rubocop-rspec_rails]: https://github.com/rubocop/rubocop-rspec_rails
+[rubocop-capybara]: https://github.com/rubocop/rubocop-capybara
+[rubocop-factory_bot]: https://github.com/rubocop/rubocop-factory_bot
+[rubocop-performance]: https://github.com/rubocop/rubocop-performance
+[rubocop-i18n]: https://github.com/rubocop/rubocop-i18n
+[rubocop-thoughtbot]: https://github.com/thoughtbot/rubocop-thoughtbot
+[rubocop-rails-omakase]: https://github.com/rails/rubocop-rails-omakase
+
 ## Testing
 
 Uses [RSpec][] and [RSpec Rails][] in favor of the [default test suite][].

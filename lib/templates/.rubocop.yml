@@ -1,0 +1,30 @@
+plugins:
+  - rubocop-rails
+  - rubocop-rspec
+  - rubocop-rspec_rails
+  - rubocop-capybara
+  - rubocop-factory_bot
+  - rubocop-performance
+  - rubocop-i18n
+  - rubocop-thoughtbot
+
+AllCops:
+  NewCops: enable
+
+I18n/RailsI18n:
+  Enabled: true
+
+I18n/GetText:
+  Enabled: false
+
+I18n/RailsI18n/DecorateString:
+  Exclude:
+    - lib/tasks/**/*
+    - spec/**/*
+
+Style/Documentation:
+  Enabled: false
+
+Metrics/BlockLength:
+  Exclude:
+    - config/environments/*.rb

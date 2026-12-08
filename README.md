@@ -53,12 +53,14 @@ rails new <app_name> \
  -d=postgresql \
  --skip-test \
  --skip-solid \
+ --skip-rubocop \
  --m=~/path/to/template.rb
 ```
 
 We skip the [default test framework][] in favor of [RSpec][], and [prefer
 PostgreSQL][] as our database. We skip the Solid ecosystem since we prefer
 [Sidekiq][], and because Solid Queue has [performance issues][] on Heroku.
+We skip [rubocop-rails-omakase][] in favor of the official RuboCop plugins.
 
 > [!IMPORTANT]
 > Since Suspenders generates an application that enables `require_master_key`,
@@ -76,6 +78,7 @@ gh secret set RAILS_MASTER_KEY value-from-config-master.key
 [RSpec]: http://rspec.info
 [prefer PostgreSQL]: https://github.com/thoughtbot/dotfiles/pull/728
 [Sidekiq]: https://github.com/sidekiq/sidekiq/
+[rubocop-rails-omakase]: https://github.com/rails/rubocop-rails-omakase
 [performance issues]: https://github.com/rails/solid_queue/issues/330
 [secret]: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
 

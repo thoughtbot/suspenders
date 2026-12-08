@@ -24,6 +24,7 @@ RSpec.describe Suspenders do
           "-d=postgresql",
           "--skip-test",
           "--skip-solid",
+          "--skip-rubocop",
           "-m=#{template_path}"
         ]
 
@@ -67,6 +68,7 @@ RSpec.describe Suspenders do
             "-d=postgresql",
             "--skip-test",
             "--skip-solid",
+            "--skip-rubocop",
             "-m=#{template_path}"
           ]
         }
