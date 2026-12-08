@@ -197,6 +197,49 @@ def configure_ci
             name: screenshots
             path: ${{ github.workspace }}/tmp/capybara
             if-no-files-found: ignore
+
+    mutation_test:
+      if: github.event_name == 'pull_request'
+      runs-on: ubuntu-latest
+
+      services:
+        postgres:
+          image: postgres
+          env:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+          ports:
+            - 5432:5432
+          options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+
+      env:
+        RAILS_ENV: test
+        DATABASE_URL: postgres://postgres:postgres@localhost:5432
+        RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+
+      steps:
+        - name: Install packages
+          run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips
+
+        - name: Checkout code
+          uses: actions/checkout@v5
+          with:
+            fetch-depth: 0
+
+        - name: Set up Ruby
+          uses: ruby/setup-ruby@v1
+          with:
+            bundler-cache: true
+
+        - name: Set up database
+          run: bin/rails db:setup
+
+        - name: Run mutation tests on changed lines
+          uses: davidteren/mutineer@v1
+          with:
+            sources: app lib
+            rails: "true"
+            use-bundler: "true"
   YAML
 end
 
@@ -516,7 +559,13 @@ def update_readme
 
       Configuration lives in `.mutineer.yml`.
 
+      CI runs it on pull requests, against changed lines only. Surviving changes
+      show up as annotations on the diff but don't fail the build. To fail the
+      build, set `threshold` or `baseline` on the `mutation_test` job. See the
+      [Mutineer CI guide][mutineer-ci].
+
       [Mutineer]: https://github.com/davidteren/mutineer
+      [mutineer-ci]: https://github.com/davidteren/mutineer/blob/main/docs/ci.md
 
       ### Factories
 

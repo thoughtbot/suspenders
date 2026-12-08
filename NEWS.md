@@ -1,6 +1,6 @@
 Unreleased
 
-* Added: [Mutineer](https://github.com/davidteren/mutineer) for mutation testing
+* Added: [Mutineer](https://github.com/davidteren/mutineer) for mutation testing, run on pull requests in CI
 
 20261207.0 (December 7, 2026)
 

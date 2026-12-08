@@ -133,7 +133,13 @@ RAILS_ENV=test bundle exec mutineer run app/models/article.rb
 
 Configuration lives in `.mutineer.yml`.
 
+CI runs it on pull requests, against changed lines only. Surviving changes
+show up as annotations on the diff but don't fail the build. To fail the
+build, set `threshold` or `baseline` on the `mutation_test` job. See the
+[Mutineer CI guide][mutineer-ci].
+
 [Mutineer]: https://github.com/davidteren/mutineer
+[mutineer-ci]: https://github.com/davidteren/mutineer/blob/main/docs/ci.md
 
 ### Factories
 
