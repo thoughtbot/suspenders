@@ -28,6 +28,7 @@ def install_gems
     # TODO: How can we ensure we're notified of new releases?
     gem "capybara_accessible_selectors",
       git: "https://github.com/citizensadvice/capybara_accessible_selectors", tag: "v0.16.0"
+    gem "mutineer", require: false
     gem "selenium-webdriver"
     gem "shoulda-matchers", "~> 7.0"
     gem "webmock"
@@ -55,6 +56,7 @@ after_bundle do
   # Initializers & Configuration
   configure_database
   configure_test_suite
+  configure_mutineer
   configure_ci
   configure_sidekiq
   configure_action_cable
@@ -141,6 +143,11 @@ def configure_test_suite
   append_to_file ".gitignore", "/spec/examples.txt"
 end
 
+def configure_mutineer
+  run "RAILS_ENV=test bundle exec mutineer init --rails"
+  append_to_file ".gitignore", "\n/.mutineer/\n"
+end
+
 def configure_ci
   # https://thoughtbot.com/blog/rspec-rails-github-actions-configuration
   append_to_file ".github/workflows/ci.yml", "\n" + <<~YAML.gsub(/^/, "  ")
@@ -189,6 +196,59 @@ def configure_ci
           with:
             name: screenshots
             path: ${{ github.workspace }}/tmp/capybara
+            if-no-files-found: ignore
+
+    mutation_test:
+      if: github.event_name == 'pull_request'
+      runs-on: ubuntu-latest
+
+      services:
+        postgres:
+          image: postgres
+          env:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+          ports:
+            - 5432:5432
+          options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+
+      env:
+        RAILS_ENV: test
+        DATABASE_URL: postgres://postgres:postgres@localhost:5432
+        RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+
+      steps:
+        - name: Install packages
+          run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips
+
+        - name: Checkout code
+          uses: actions/checkout@v5
+
+        - name: Set up Ruby
+          uses: ruby/setup-ruby@v1
+          with:
+            bundler-cache: true
+
+        - name: Set up database
+          run: bin/rails db:setup
+
+        - name: Run mutation tests
+          if: hashFiles('spec/models/**/*_spec.rb') != ''
+          uses: davidteren/mutineer@v1
+          with:
+            sources: app/models
+            since: none
+            rails: "true"
+            use-bundler: "true"
+            extra-args: "--no-fail-fast"
+            output: .mutineer/report.json
+
+        - name: Keep the mutation testing report
+          uses: actions/upload-artifact@v4
+          if: always()
+          with:
+            name: mutineer-report
+            path: .mutineer/report.json
             if-no-files-found: ignore
   YAML
 end
@@ -496,6 +556,27 @@ def update_readme
       [action_dispatch-testing-integration-capybara]: https://github.com/thoughtbot/action_dispatch-testing-integration-capybara
       [shoulda-matchers]: https://github.com/thoughtbot/shoulda-matchers
       [webmock]: https://github.com/bblimke/webmock
+
+      ### Mutation Testing
+
+      Uses [Mutineer][] to find gaps in the test suite. It changes your code, such
+      as `>=` to `>`, and runs the specs. A change the specs don't catch is a
+      missing test.
+
+      ```
+      RAILS_ENV=test bundle exec mutineer run app/models/article.rb
+      ```
+
+      Configuration lives in `.mutineer.yml`.
+
+      CI runs it on every model for each pull request, once `spec/models` has a
+      spec, and saves the JSON report as a build artifact. Surviving changes show
+      up as annotations on the diff but don't fail the build. To fail the build,
+      set `threshold` or `baseline` on the `mutation_test` job. See the [Mutineer
+      Rails guide][mutineer-rails].
+
+      [Mutineer]: https://github.com/davidteren/mutineer
+      [mutineer-rails]: https://davidteren.github.io/mutineer/rails.html
 
       ### Factories
 

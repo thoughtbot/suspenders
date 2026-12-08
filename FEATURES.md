@@ -121,6 +121,27 @@ spec/support/shoulda_matchers.rb
 [shoulda-matchers]: https://github.com/thoughtbot/shoulda-matchers
 [webmock]: https://github.com/bblimke/webmock
 
+### Mutation Testing
+
+Uses [Mutineer][] to find gaps in the test suite. It changes your code, such
+as `>=` to `>`, and runs the specs. A change the specs don't catch is a
+missing test.
+
+```
+RAILS_ENV=test bundle exec mutineer run app/models/article.rb
+```
+
+Configuration lives in `.mutineer.yml`.
+
+CI runs it on every model for each pull request, once `spec/models` has a
+spec, and saves the JSON report as a build artifact. Surviving changes show
+up as annotations on the diff but don't fail the build. To fail the build,
+set `threshold` or `baseline` on the `mutation_test` job. See the [Mutineer
+Rails guide][mutineer-rails].
+
+[Mutineer]: https://github.com/davidteren/mutineer
+[mutineer-rails]: https://davidteren.github.io/mutineer/rails.html
+
 ### Factories
 
 Uses [FactoryBot][] as an alternative to [Fixtures][] to help you define
