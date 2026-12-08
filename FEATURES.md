@@ -101,6 +101,9 @@ Uses [RuboCop][] with the official [rubocop-rails][], [rubocop-rspec][],
 [rubocop-rails-omakase][]. New cops are enabled. rubocop-i18n checks for
 Rails I18n style (`t("key")`), not GetText.
 
+Also uses [rubocop-thoughtbot][] for thoughtbot's own opinions, like no
+`let` or `before` in specs and only resourceful controller actions.
+
 Run `bin/rubocop` to lint, or `bin/rubocop -a` to autocorrect.
 
 [RuboCop]: https://github.com/rubocop/rubocop
@@ -111,6 +114,7 @@ Run `bin/rubocop` to lint, or `bin/rubocop -a` to autocorrect.
 [rubocop-factory_bot]: https://github.com/rubocop/rubocop-factory_bot
 [rubocop-performance]: https://github.com/rubocop/rubocop-performance
 [rubocop-i18n]: https://github.com/rubocop/rubocop-i18n
+[rubocop-thoughtbot]: https://github.com/thoughtbot/rubocop-thoughtbot
 [rubocop-rails-omakase]: https://github.com/rails/rubocop-rails-omakase
 
 ## Testing

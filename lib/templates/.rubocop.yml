@@ -6,6 +6,7 @@ plugins:
   - rubocop-factory_bot
   - rubocop-performance
   - rubocop-i18n
+  - rubocop-thoughtbot
 
 AllCops:
   NewCops: enable
