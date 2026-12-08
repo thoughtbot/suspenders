@@ -1,5 +1,7 @@
 Unreleased
 
+* Added: [Mutineer](https://github.com/davidteren/mutineer) for mutation testing
+
 20261207.0 (December 7, 2026)
 
 * Added: AI harness. Downloads `.claude/CLAUDE.md` and `.claude/rules/` from [thoughtbot/guides](https://github.com/thoughtbot/guides/tree/main/rails/ai-rules).

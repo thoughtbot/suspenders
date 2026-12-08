@@ -28,6 +28,7 @@ def install_gems
     # TODO: How can we ensure we're notified of new releases?
     gem "capybara_accessible_selectors",
       git: "https://github.com/citizensadvice/capybara_accessible_selectors", tag: "v0.16.0"
+    gem "mutineer", require: false
     gem "selenium-webdriver"
     gem "shoulda-matchers", "~> 7.0"
     gem "webmock"
@@ -55,6 +56,7 @@ after_bundle do
   # Initializers & Configuration
   configure_database
   configure_test_suite
+  configure_mutineer
   configure_ci
   configure_sidekiq
   configure_action_cable
@@ -139,6 +141,11 @@ def configure_test_suite
 
   # Ignore spec/examples.txt
   append_to_file ".gitignore", "/spec/examples.txt"
+end
+
+def configure_mutineer
+  run "RAILS_ENV=test bundle exec mutineer init --rails"
+  append_to_file ".gitignore", "\n/.mutineer/\n"
 end
 
 def configure_ci
@@ -496,6 +503,20 @@ def update_readme
       [action_dispatch-testing-integration-capybara]: https://github.com/thoughtbot/action_dispatch-testing-integration-capybara
       [shoulda-matchers]: https://github.com/thoughtbot/shoulda-matchers
       [webmock]: https://github.com/bblimke/webmock
+
+      ### Mutation Testing
+
+      Uses [Mutineer][] to find gaps in the test suite. It changes your code, such
+      as `>=` to `>`, and runs the specs. A change the specs don't catch is a
+      missing test.
+
+      ```
+      RAILS_ENV=test bundle exec mutineer run app/models/article.rb
+      ```
+
+      Configuration lives in `.mutineer.yml`.
+
+      [Mutineer]: https://github.com/davidteren/mutineer
 
       ### Factories
 
