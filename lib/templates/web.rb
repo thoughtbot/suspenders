@@ -223,8 +223,6 @@ def configure_ci
 
         - name: Checkout code
           uses: actions/checkout@v5
-          with:
-            fetch-depth: 0
 
         - name: Set up Ruby
           uses: ruby/setup-ruby@v1
@@ -234,12 +232,24 @@ def configure_ci
         - name: Set up database
           run: bin/rails db:setup
 
-        - name: Run mutation tests on changed lines
+        - name: Run mutation tests
+          if: hashFiles('spec/models/**/*_spec.rb') != ''
           uses: davidteren/mutineer@v1
           with:
-            sources: app lib
+            sources: app/models
+            since: none
             rails: "true"
             use-bundler: "true"
+            extra-args: "--no-fail-fast"
+            output: .mutineer/report.json
+
+        - name: Keep the mutation testing report
+          uses: actions/upload-artifact@v4
+          if: always()
+          with:
+            name: mutineer-report
+            path: .mutineer/report.json
+            if-no-files-found: ignore
   YAML
 end
 
@@ -559,13 +569,14 @@ def update_readme
 
       Configuration lives in `.mutineer.yml`.
 
-      CI runs it on pull requests, against changed lines only. Surviving changes
-      show up as annotations on the diff but don't fail the build. To fail the
-      build, set `threshold` or `baseline` on the `mutation_test` job. See the
-      [Mutineer CI guide][mutineer-ci].
+      CI runs it on every model for each pull request, once `spec/models` has a
+      spec, and saves the JSON report as a build artifact. Surviving changes show
+      up as annotations on the diff but don't fail the build. To fail the build,
+      set `threshold` or `baseline` on the `mutation_test` job. See the [Mutineer
+      Rails guide][mutineer-rails].
 
       [Mutineer]: https://github.com/davidteren/mutineer
-      [mutineer-ci]: https://github.com/davidteren/mutineer/blob/main/docs/ci.md
+      [mutineer-rails]: https://davidteren.github.io/mutineer/rails.html
 
       ### Factories
 
